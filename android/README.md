@@ -55,6 +55,24 @@ feature/
 ./gradlew testDebugUnitTest :core:model:test
 ```
 
+## 릴리스 APK
+
+`android/keystore.properties`(git에 올라가지 않음)가 있으면 서명된 APK가 나옵니다.
+
+```properties
+storeFile=release.jks
+storePassword=...
+keyAlias=emotionguard
+keyPassword=...
+```
+
+```bash
+./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+- 릴리스 빌드는 HTTPS 서버에만 접속합니다. `PROXY_BASE_URL`을 배포한 서버 주소로 바꾸고 빌드하세요.
+- `release.jks`와 비밀번호는 꼭 따로 백업하세요. 잃어버리면 이미 설치한 사용자가 앱을 업데이트할 수 없습니다.
+
 ## 바꿀 만한 곳
 
 | 무엇 | 어디 |
