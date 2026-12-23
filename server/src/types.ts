@@ -19,6 +19,8 @@ export interface Env {
   FREE_DAILY_LIMIT: string;
   PREMIUM_DAILY_LIMIT: string;
   PER_MINUTE_LIMIT: string;
+  /** 모든 사용자를 합친 하루 한도. 설치 ID를 바꿔 가며 부르는 남용으로부터 Claude 요금을 지킨다. */
+  GLOBAL_DAILY_LIMIT: string;
   /** "true"면 Claude를 부르지 않고 규칙 기반 가짜 결과를 반환 (개발용). */
   MOCK_ANALYSIS?: string;
   QUOTA: DurableObjectNamespace<QuotaCounter>;

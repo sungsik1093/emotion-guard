@@ -18,7 +18,7 @@ src/
 ├── quota.ts      사용자별 하루/분당 할당량 (Durable Object)
 ├── http.ts       JSON 응답, 오류 형식
 └── types.ts      환경 변수, 카테고리, 위험 구간
-test/             vitest 단위 테스트 (54개)
+test/             vitest 단위 테스트 (56개)
 ```
 
 ## API
@@ -110,8 +110,8 @@ npm run typecheck # 타입 검사
    npx wrangler secret put ANTHROPIC_API_KEY
    ```
 4. 인증 방식을 고릅니다.
-   - **Firebase로 운영**: `wrangler.jsonc`의 `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`를 채웁니다. (Firebase 콘솔 → 프로젝트 설정)
-   - **시연용으로 간단히**: `AUTH_MODE`를 `"dev"`로 바꾸고 `npx wrangler secret put DEV_KEY`로 긴 임의 문자열을 넣습니다.
+   - **Firebase로 운영**: `wrangler.jsonc`의 `AUTH_MODE`를 `"firebase"`로 바꾸고 `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`를 채웁니다. (Firebase 콘솔 → 프로젝트 설정)
+   - **시연용(기본값)**: `npx wrangler secret put DEV_KEY`로 긴 임의 문자열을 넣습니다. 앱의 `DEV_KEY`와 같아야 합니다. 비용 없이 연결만 확인하려면 `npx wrangler deploy --var MOCK_ANALYSIS:true`로 배포합니다.
 5. 배포합니다.
    ```bash
    npm run deploy
@@ -123,11 +123,12 @@ npm run typecheck # 타입 검사
 | 이름 | 기본값 | 설명 |
 | --- | --- | --- |
 | `MODEL` | `claude-opus-5-5` | 분석 모델. 비용을 줄이려면 `claude-haiku-5-5` |
-| `AUTH_MODE` | `firebase` | `firebase` 또는 `dev` |
+| `AUTH_MODE` | `dev` | `dev`(시연용) 또는 `firebase`(운영) |
 | `APP_CHECK_REQUIRED` | `true` | App Check 토큰 필수 여부 |
 | `FREE_DAILY_LIMIT` | `100` | 무료 사용자 하루 한도 |
 | `PREMIUM_DAILY_LIMIT` | `2000` | 프리미엄(`plan: "premium"` 클레임) 하루 한도 |
 | `PER_MINUTE_LIMIT` | `20` | 분당 한도 |
+| `GLOBAL_DAILY_LIMIT` | `300` | 모든 사용자를 합친 하루 한도 (요금 보호). 넘으면 `DAILY_LIMIT` |
 | `MOCK_ANALYSIS` | `false` | `true`면 가짜 분석 (비용 0) |
 
 ## 참고

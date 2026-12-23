@@ -399,6 +399,7 @@ class ImageCharacterRenderer(skin: CharacterSkin) : CharacterRenderer
 - 무료: 하루 `FREE_DAILY_LIMIT`회(기본 100), 분당 `PER_MINUTE_LIMIT`회(기본 20)
 - 프리미엄: ID 토큰의 커스텀 클레임 `plan: "premium"`이 있으면 하루 `PREMIUM_DAILY_LIMIT`회(기본 2000)
   - 결제 후 Firebase Admin으로 클레임을 붙이는 구조 (결제 연동은 v2 범위 밖)
+- 서버 전체: 모든 사용자를 합쳐 하루 `GLOBAL_DAILY_LIMIT`회(기본 300). 설치 ID나 익명 계정을 바꿔 가며 부르는 남용으로 Claude 요금이 커지는 것을 막는다. 호출이 실패해도 과금됐을 수 있어 돌려주지 않는다
 - 날짜 기준: 한국 시간 자정
 
 ### 7.7 비용

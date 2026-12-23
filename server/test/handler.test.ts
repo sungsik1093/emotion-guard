@@ -39,6 +39,7 @@ function makeEnv(overrides: Partial<Record<keyof Env, string>> = {}) {
     FREE_DAILY_LIMIT: "3",
     PREMIUM_DAILY_LIMIT: "10",
     PER_MINUTE_LIMIT: "100",
+    GLOBAL_DAILY_LIMIT: "100",
     MOCK_ANALYSIS: "true",
     ...overrides,
     QUOTA: quota.ns,
@@ -117,12 +118,30 @@ describe("dev 모드", () => {
     expect(other.status).toBe(200);
   });
 
+  it("서버 전체 한도를 넘으면 새 설치 ID도 429, 사용자 할당량은 돌려준다", async () => {
+    const { env, quota } = makeEnv({ GLOBAL_DAILY_LIMIT: "2" });
+    const as = (id: string) => call(analyzeReq({ text: "안녕" }, { ...DEV_HEADERS, "x-install-id": id }), env);
+    expect((await as("install-0001")).status).toBe(200);
+    expect((await as("install-0002")).status).toBe(200);
+    const r = await as("install-0003");
+    expect(r).toMatchObject({ status: 429, body: { error: { code: "DAILY_LIMIT" } } });
+    expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect(quota.store.get("dev:install-0003")?.dayCount).toBe(0);
+  });
+
+  it("사용자 한도에서 막힌 요청은 서버 전체 한도를 쓰지 않는다", async () => {
+    const { env, quota } = makeEnv();
+    for (let i = 0; i < 5; i++) await call(analyzeReq({ text: "안녕" }), env);
+    expect(quota.store.get("global")?.dayCount).toBe(3);
+  });
+
   it("Claude 호출이 실패하면 할당량을 돌려준다", async () => {
     const { env, quota } = makeEnv({ MOCK_ANALYSIS: "false" }); // API 키 없음 → 실패
     const r = await call(analyzeReq({ text: "안녕" }), env);
     expect(r).toMatchObject({ status: 500, body: { error: { code: "SERVER_MISCONFIGURED" } } });
     expect(quota.refunds).toHaveLength(1);
     expect(quota.store.get("dev:install-0001")?.dayCount).toBe(0);
+    expect(quota.store.get("global")?.dayCount).toBe(1); // 과금됐을 수 있으니 전체 한도는 그대로
   });
 
   it("인증보다 입력 검증이 먼저 새지 않는다 (인증 실패가 우선)", async () => {

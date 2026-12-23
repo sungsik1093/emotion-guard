@@ -5,7 +5,7 @@
  *   POST /v1/analyze  문장 감정 분석
  *
  * 처리 순서: 인증 → 입력 검증 → 개인정보 가리기 → 할당량 차감 → Claude 호출 → 응답
- * Claude 호출이 실패하면 차감한 할당량을 돌려준다.
+ * Claude 호출이 실패하면 차감한 사용자 할당량을 돌려준다. (서버 전체 한도는 돌려주지 않는다)
  *
  * 개인정보 원칙: 요청 본문(메시지 내용)은 어디에도 로그로 남기지 않는다.
  */
@@ -65,6 +65,16 @@ async function analyze(request: Request, env: Env): Promise<Response> {
       daily ? "오늘 사용할 수 있는 분석 횟수를 모두 썼어요." : "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
       { "retry-after": daily ? String(secondsUntil(decision.resetAt)) : "60" },
     );
+  }
+
+  // 실패해도 돌려주지 않는다: Claude가 이미 과금했을 수 있어서 호출 시도 자체를 센다.
+  const globalLimit = toInt(env.GLOBAL_DAILY_LIMIT, 300);
+  const global = await env.QUOTA.get(env.QUOTA.idFromName("global")).consume(globalLimit, globalLimit);
+  if (!global.allowed) {
+    await quota.refund();
+    throw new HttpError(429, "DAILY_LIMIT", "오늘 준비된 분석 횟수가 모두 소진됐어요. 내일 다시 이용해 주세요.", {
+      "retry-after": String(secondsUntil(global.resetAt)),
+    });
   }
 
   let result;

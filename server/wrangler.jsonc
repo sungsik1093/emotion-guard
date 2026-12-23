@@ -15,13 +15,14 @@
   // 비밀이 아닌 설정값. 비밀값(ANTHROPIC_API_KEY, DEV_KEY)은 `wrangler secret put`으로 넣는다.
   "vars": {
     "MODEL": "claude-opus-5-5",
-    "AUTH_MODE": "firebase",
+    "AUTH_MODE": "dev",
     "FIREBASE_PROJECT_ID": "",
     "FIREBASE_PROJECT_NUMBER": "",
     "APP_CHECK_REQUIRED": "true",
     "FREE_DAILY_LIMIT": "100",
     "PREMIUM_DAILY_LIMIT": "2000",
     "PER_MINUTE_LIMIT": "20",
+    "GLOBAL_DAILY_LIMIT": "300",
     "MOCK_ANALYSIS": "false"
   },
 
